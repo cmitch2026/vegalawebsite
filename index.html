@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vega LA | Digital Sound Design</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #000000;
+            --dark: #1a1a1a;
+            --orange: #ff5e1a;
+            --cyan: #00f0ff;
+            --magenta: #ff00aa;
+            --white: #f0f0f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        /* Animated background grid */
+        .grid-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image:
+                linear-gradient(rgba(255, 94, 26, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 94, 26, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0%   { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: linear-gradient(to bottom, var(--black), transparent);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--orange), var(--magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--cyan); }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 5%;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(3rem, 10vw, 8rem);
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 span { display: block; }
+        .hero h1 .line1 { color: var(--orange); text-shadow: 0 0 40px rgba(255,94,26,0.5); }
+        .hero h1 .line2 { color: var(--cyan);   text-shadow: 0 0 40px rgba(0,240,255,0.5); }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.6);
+            max-width: 500px;
+            margin-bottom: 2rem;
+        }
+
+        .cta-btn {
+            padding: 1rem 3rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.2em;
+            border: none;
+            background: linear-gradient(135deg, var(--orange), var(--magenta));
+            color: var(--white);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(255,94,26,0.4);
+        }
+
+        /* Waveform */
+        .waveform {
+            position: absolute;
+            bottom: 10%;
+            display: flex;
+            gap: 4px;
+            align-items: flex-end;
+        }
+
+        .wave-bar {
+            width: 4px;
+            background: linear-gradient(to top, var(--orange), var(--cyan));
+            border-radius: 2px;
+            animation: wave 1s ease-in-out infinite;
+        }
+
+        @keyframes wave {
+            0%, 100% { height: 20px; }
+            50%       { height: 60px; }
+        }
+
+        /* Generic sections */
+        section { padding: 8rem 5%; }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px; left: 0;
+            width: 60%; height: 3px;
+            background: linear-gradient(to right, var(--orange), transparent);
+        }
+
+        /* Sound Modules Grid */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .module-card {
+            background: var(--dark);
+            border: 1px solid rgba(255,94,26,0.2);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .module-card:hover { transform: translateY(-10px); border-color: var(--cyan); }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: linear-gradient(to right, var(--orange), var(--magenta), var(--cyan));
+        }
+
+        .module-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            color: rgba(255,94,26,0.2);
+            position: absolute;
+            top: 1rem; right: 1rem;
+        }
+
+        .module-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--cyan);
+        }
+
+        .module-card p { color: rgba(255,255,255,0.6); line-height: 1.6; }
+
+        /* Visualizer */
+        .visualizer {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--black) 100%);
+            display: flex;
+            align-items: center;
+            gap: 4rem;
+            flex-wrap: wrap;
+        }
+
+        .viz-display {
+            flex: 1; min-width: 300px;
+            aspect-ratio: 16/9;
+            background: var(--black);
+            border: 1px solid rgba(0,240,255,0.3);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 8px;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .viz-display::before {
+            content: 'LIVE VISUALIZATION';
+            position: absolute;
+            top: 1rem; left: 1rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            color: var(--cyan);
+            letter-spacing: 0.2em;
+        }
+
+        .viz-bar {
+            width: 20px;
+            background: linear-gradient(to top, var(--orange), var(--magenta));
+            border-radius: 2px 2px 0 0;
+            animation: vizPulse 0.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes vizPulse {
+            from { height: 30%; opacity: 0.7; }
+            to   { height: 90%; opacity: 1; }
+        }
+
+        .viz-info { flex: 1; min-width: 300px; }
+
+        .viz-info h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: var(--orange);
+        }
+
+        .viz-info p { color: rgba(255,255,255,0.7); line-height: 1.8; margin-bottom: 1.5rem; }
+
+        /* Gear */
+        .gear-list { display: flex; flex-wrap: wrap; gap: 1rem; }
+
+        .gear-tag {
+            padding: 0.8rem 1.5rem;
+            background: transparent;
+            border: 1px solid var(--orange);
+            color: var(--orange);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            transition: all 0.3s;
+        }
+
+        .gear-tag:hover { background: var(--orange); color: var(--black); }
+
+        /* Contact */
+        .contact {
+            text-align: center;
+            background: linear-gradient(to bottom, var(--black), var(--dark));
+        }
+
+        .contact-form {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .contact-form input,
+        .contact-form textarea {
+            padding: 1rem;
+            background: var(--black);
+            border: 1px solid rgba(255,94,26,0.3);
+            color: var(--white);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .contact-form input:focus,
+        .contact-form textarea:focus { outline: none; border-color: var(--cyan); }
+
+        .contact-form textarea { min-height: 150px; resize: vertical; }
+
+        /* Footer */
+        footer {
+            padding: 3rem 5%;
+            text-align: center;
+            border-top: 1px solid rgba(255,94,26,0.2);
+        }
+
+        .social-links { display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem; }
+
+        .social-links a {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            transition: color 0.3s;
+        }
+
+        .social-links a:hover { color: var(--magenta); }
+        footer p { color: rgba(255,255,255,0.4); font-size: 0.85rem; }
+
+        /* =============================================
+           LIVE FEED SECTION
+        ============================================= */
+        #live-feed {
+            background: linear-gradient(180deg, var(--black) 0%, #0d0d0d 50%, var(--black) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #live-feed::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 40% at 50% 0%, rgba(255,0,170,0.06) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 30% at 50% 100%, rgba(0,240,255,0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .feed-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 3.5rem;
+        }
+
+        .feed-header .section-title { margin-bottom: 0; }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            border: 1px solid var(--magenta);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            color: var(--magenta);
+            position: relative;
+            top: -4px;
+        }
+
+        .live-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--magenta);
+            animation: livePulse 1.4s ease-in-out infinite;
+        }
+
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%       { opacity: 0.3; transform: scale(0.7); }
+        }
+
+        /* Feed stream */
+        .feed-stream {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            max-width: 860px;
+        }
+
+        /* Individual post card */
+        .feed-post {
+            background: rgba(26,26,26,0.7);
+            border: 1px solid rgba(255,94,26,0.15);
+            border-left: 3px solid var(--orange);
+            padding: 2rem 2.5rem;
+            position: relative;
+            animation: postSlideIn 0.5s ease forwards;
+            backdrop-filter: blur(4px);
+        }
+
+        @keyframes postSlideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .feed-post.type-video {
+            border-left-color: var(--cyan);
+        }
+
+        .feed-post.type-video .post-type-label { color: var(--cyan); }
+
+        .post-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .post-type-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            color: var(--orange);
+            text-transform: uppercase;
+        }
+
+        .post-timestamp {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.3);
+            letter-spacing: 0.05em;
+        }
+
+        .post-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: var(--white);
+            margin-bottom: 0.8rem;
+        }
+
+        .post-body {
+            color: rgba(255,255,255,0.7);
+            line-height: 1.8;
+            font-size: 0.95rem;
+        }
+
+        /* YouTube embed wrapper */
+        .yt-wrapper {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 */
+            height: 0;
+            overflow: hidden;
+            margin-top: 1.2rem;
+            border: 1px solid rgba(0,240,255,0.2);
+        }
+
+        .yt-wrapper iframe {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            border: none;
+        }
+
+        /* Empty state */
+        .feed-empty {
+            text-align: center;
+            padding: 4rem 2rem;
+            border: 1px dashed rgba(255,94,26,0.2);
+            color: rgba(255,255,255,0.3);
+        }
+
+        .feed-empty span {
+            display: block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            margin-bottom: 0.5rem;
+            color: rgba(255,94,26,0.4);
+        }
+
+        /* Admin link in footer */
+        .admin-link {
+            color: rgba(255,255,255,0.15);
+            font-size: 0.75rem;
+            text-decoration: none;
+            letter-spacing: 0.1em;
+            transition: color 0.3s;
+        }
+
+        .admin-link:hover { color: var(--orange); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .visualizer { flex-direction: column; }
+            .feed-post { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+
+    <nav>
+        <ul class="nav-links">
+            <li><a href="#sounds">SOUNDS</a></li>
+            <li><a href="#live-feed">LIVE FEED</a></li>
+            <li><a href="#visualizer">VISUALIZER</a></li>
+            <li><a href="#gear">GEAR</a></li>
+            <li><a href="#contact">CONTACT</a></li>
+        </ul>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <h1>
+            <div class="logo">
+                <img src="VegaLAPink.jpg" alt="Vega LA Logo">
+            </div>
+        </h1>
+        <p>Crafting electronic soundscapes and multimedia experiences through analog warmth and digital precision.</p>
+        <button class="cta-btn">EXPLORE SOUNDS</button>
+        <div class="waveform" id="waveformHero"></div>
+    </section>
+
+    <!-- SOUND MODULES -->
+    <section id="sounds">
+        <h2 class="section-title">Sound Modules</h2>
+        <div class="modules-grid">
+            <div class="module-card">
+                <span class="module-number">01</span>
+                <h3>DRUM SYNTHESIS</h3>
+                <p>Deep 808 kicks, crisp snares, and textured hi-hats crafted through analog modeling and digital processing.</p>
+            </div>
+            <div class="module-card">
+                <span class="module-number">02</span>
+                <h3>AMBIENT TEXTURES</h3>
+                <p>Evolving pads and atmospheric layers designed for cinematic depth and emotional resonance.</p>
+            </div>
+            <div class="module-card">
+                <span class="module-number">03</span>
+                <h3>BASS DESIGN</h3>
+                <p>Sub-heavy foundations and harmonic-rich bass tones from classic synths to modern wavetables.</p>
+            </div>
+            <div class="module-card">
+                <span class="module-number">04</span>
+                <h3>MULTIMEDIA SCORING</h3>
+                <p>Complete audio design for visual media—film, games, installations, and interactive experiences.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== LIVE FEED ===================== -->
+    <section id="live-feed">
+        <div class="feed-header">
+            <h2 class="section-title">Live Feed</h2>
+            <div class="live-badge">
+                <div class="live-dot"></div>
+                LIVE
+            </div>
+        </div>
+
+        <div class="feed-stream" id="feedStream">
+            <!-- Posts rendered by JS -->
+        </div>
+    </section>
+    <!-- ===================================================== -->
+
+    <!-- VISUALIZER -->
+    <section id="visualizer" class="visualizer">
+        <div class="viz-display" id="vizDisplay"></div>
+        <div class="viz-info">
+            <h2>REAL-TIME VISUALS</h2>
+            <p>Audio-reactive visual systems that translate sound into motion. Custom-built for live performances, installations, and digital exhibitions.</p>
+            <p>Each visualization responds to frequency, amplitude, and spectral characteristics—creating a synesthetic experience where you see the music breathe.</p>
+            <button class="cta-btn">VIEW GALLERY</button>
+        </div>
+    </section>
+
+    <!-- GEAR -->
+    <section id="gear">
+        <h2 class="section-title">The Studio</h2>
+        <p style="color:rgba(255,255,255,0.6);margin-bottom:2rem;max-width:600px;">Hardware and software that shapes the sound. A hybrid setup bridging vintage warmth with modern precision.</p>
+        <div class="gear-list">
+            <span class="gear-tag">TR-808</span>
+            <span class="gear-tag">JUNO-106</span>
+            <span class="gear-tag">MOOG SUB 37</span>
+            <span class="gear-tag">PROPHET-6</span>
+            <span class="gear-tag">ELEKTRON DIGITAKT</span>
+            <span class="gear-tag">MODULAR EURORACK</span>
+            <span class="gear-tag">ABLETON LIVE</span>
+            <span class="gear-tag">MAX/MSP</span>
+            <span class="gear-tag">TOUCHDESIGNER</span>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="contact">
+        <h2 class="section-title">Get In Touch</h2>
+        <form class="contact-form">
+            <input type="text" placeholder="YOUR NAME">
+            <input type="email" placeholder="YOUR EMAIL">
+            <textarea placeholder="YOUR MESSAGE"></textarea>
+            <button type="submit" class="cta-btn">SEND MESSAGE</button>
+        </form>
+    </section>
+
+    <footer>
+        <div class="social-links">
+            <a href="#">SOUNDCLOUD</a>
+            <a href="#">BANDCAMP</a>
+            <a href="#">INSTAGRAM</a>
+            <a href="#">YOUTUBE</a>
+        </div>
+        <p>© 2024 VEGA LA — All rights reserved &nbsp;|&nbsp; <a href="admin.html" class="admin-link">ADMIN</a></p>
+    </footer>
+
+    <script>
+        // ── Waveform bars ──────────────────────────────────────────
+        const waveformEl = document.getElementById('waveformHero');
+        for (let i = 0; i < 40; i++) {
+            const bar = document.createElement('div');
+            bar.className = 'wave-bar';
+            bar.style.animationDelay = `${i * 0.05}s`;
+            waveformEl.appendChild(bar);
+        }
+
+        const vizEl = document.getElementById('vizDisplay');
+        for (let i = 0; i < 12; i++) {
+            const bar = document.createElement('div');
+            bar.className = 'viz-bar';
+            bar.style.animationDelay = `${i * 0.1}s`;
+            vizEl.appendChild(bar);
+        }
+
+        // ── Live Feed ──────────────────────────────────────────────
+        const STORAGE_KEY = 'vegala_feed_posts';
+
+        function getPosts() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+            catch { return []; }
+        }
+
+        function extractYouTubeId(url) {
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/
+            ];
+            for (const p of patterns) {
+                const m = url.match(p);
+                if (m) return m[1];
+            }
+            return null;
+        }
+
+        function formatTimestamp(iso) {
+            const d = new Date(iso);
+            return d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })
+                + ' · '
+                + d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+        }
+
+        function renderFeed() {
+            const posts = getPosts();
+            const stream = document.getElementById('feedStream');
+            stream.innerHTML = '';
+
+            if (posts.length === 0) {
+                stream.innerHTML = `
+                    <div class="feed-empty">
+                        <span>// STANDBY //</span>
+                        No transmissions yet — check back soon.
+                    </div>`;
+                return;
+            }
+
+            // newest first
+            [...posts].reverse().forEach(post => {
+                const card = document.createElement('div');
+                card.className = `feed-post type-${post.type}`;
+
+                const ytId = post.type === 'video' ? extractYouTubeId(post.videoUrl || '') : null;
+
+                card.innerHTML = `
+                    <div class="post-meta">
+                        <span class="post-type-label">${post.type === 'video' ? '▶ VIDEO' : '// TEXT'}</span>
+                        <span class="post-timestamp">${formatTimestamp(post.createdAt)}</span>
+                    </div>
+                    ${post.title ? `<div class="post-title">${escapeHtml(post.title)}</div>` : ''}
+                    ${post.body ? `<div class="post-body">${escapeHtml(post.body).replace(/\n/g,'<br>')}</div>` : ''}
+                    ${ytId ? `
+                    <div class="yt-wrapper">
+                        <iframe src="https://www.youtube.com/embed/${ytId}"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen></iframe>
+                    </div>` : ''}
+                `;
+
+                stream.appendChild(card);
+            });
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        // Poll for updates every 10 s (useful when admin is open in another tab)
+        renderFeed();
+        setInterval(renderFeed, 10000);
+
+        // Also re-render if another tab writes to localStorage
+        window.addEventListener('storage', e => {
+            if (e.key === STORAGE_KEY) renderFeed();
+        });
+    </script>
+</body>
+</html>
